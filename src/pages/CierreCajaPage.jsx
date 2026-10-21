@@ -23,17 +23,16 @@ const metodoIcon = {
   otro: '💰',
 }
 
-// Fecha de "hoy" en zona horaria de Perú (UTC-5), sin importar la
-// zona horaria del navegador/servidor. new Date().toISOString()
-// convierte a UTC — entre las 7pm y medianoche hora Perú eso ya cae
-// en el día siguiente en UTC, y el precierre buscaría ventas de un
-// día que todavía no existe. Mismo patrón que en VentasPage.jsx /
-// ExamenPage.jsx / VentaFormPage.jsx.
+// Fecha de "hoy" en zona horaria de Peru (America/Lima, UTC-5 sin horario
+// de verano). Usa Intl.DateTimeFormat con timeZone fijo en vez de restar
+// offsets a mano: la version anterior tambien restaba el offset LOCAL del
+// navegador/PC, y si la maquina ya estaba en hora de Lima eso aplicaba el
+// desfase DOS veces (-10h en vez de -5h) -- entre medianoche y las 5am
+// hora Peru la fecha calculada caia un dia antes.
 function fechaHoyPeru() {
-  const ahora = new Date()
-  const offsetPeru = -5 * 60
-  const peruTime = new Date(ahora.getTime() + (offsetPeru - ahora.getTimezoneOffset()) * 60000)
-  return peruTime.toISOString().split('T')[0]
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date())
 }
 
 export default function CierreCajaPage() {
