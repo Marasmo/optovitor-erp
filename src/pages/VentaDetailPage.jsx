@@ -104,17 +104,20 @@ export default function VentaDetailPage() {
   // Cuánto falta por pagar (en soles, calculado en el cliente)
   const totalPagado = pagos.filter(p => p.estado === 'confirmado').reduce((sum, p) => sum + Number(p.monto), 0)
   const saldoPendiente = venta ? Math.max(0, Number(venta.total) - totalPagado) : 0
+  // Venta de regalo/promoción (total S/ 0.00): se permite registrar el
+  // "pago" de S/ 0 para poder cerrar la venta como pagada.
+  const esVentaGratis = !!venta && Number(venta.total) === 0
 
   function abrirFormPago() {
     // Sugerir el saldo pendiente como monto por defecto
-    setNuevoMonto(saldoPendiente > 0 ? saldoPendiente.toFixed(2) : '')
+    setNuevoMonto(saldoPendiente > 0 ? saldoPendiente.toFixed(2) : (esVentaGratis ? '0.00' : ''))
     setNuevoMetodo('efectivo')
     setShowPagoForm(true)
   }
 
   async function handleAgregarPago() {
     const monto = parseFloat(nuevoMonto)
-    if (isNaN(monto) || monto <= 0) {
+    if (isNaN(monto) || monto < 0 || (monto === 0 && !esVentaGratis)) {
       alert('Ingresa un monto válido')
       return
     }
@@ -351,7 +354,7 @@ export default function VentaDetailPage() {
                 onClick={abrirFormPago}
                 className="flex items-center gap-2 px-6 py-3 bg-green-500 text-white text-sm font-bold rounded-xl hover:bg-green-600 shadow-sm"
               >
-                <Plus size={18} /> Registrar primer pago
+                <Plus size={18} /> {esVentaGratis ? 'Registrar entrega sin costo' : 'Registrar primer pago'}
               </button>
             )}
           </div>
